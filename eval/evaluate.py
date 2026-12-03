@@ -18,7 +18,7 @@ FLOWS = {
     "compliance_validator": ("ComplianceValidationInput", "ComplianceValidationOutput"),
     "review_summarizer": ("ReviewSummaryInput", "ReviewSummaryOutput"),
 }
-REQUIRED = ["customer_name","date_of_birth","address_lines","country","identity_document_reference","occupation","source_of_funds_explanation"]
+REQUIRED = ["customer_name","date_of_birth","address_lines","country","identity_document_type","identity_document_reference","occupation","source_of_funds_explanation"]
 
 def clean_json(text):
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
@@ -32,31 +32,84 @@ def scope_of(inp):
 def risk_input(inp):
     return {"case_id":inp["case_id"],"extracted_record":inp,
       "sanctions_status":inp["sanctions_status"],"pep_status":inp.get("pep_status"),
-      "adverse_media_status":inp["adverse_media_status"],"source_of_funds_amount":inp.get("income_amount"),
+      "adverse_media_status":inp["adverse_media_status"],"source_of_funds_amount":None,  # Income is not a source-of-funds amount; do not conflate them. 
       "source_of_funds_explained":bool(inp.get("source_of_funds_explanation") and len(inp["source_of_funds_explanation"].strip())>15 and inp["source_of_funds_explanation"].strip().lower() not in {"savings","cash"}),
       "identity_source_conflict":inp.get("identity_source_conflict",False),
       "missing_required_fields":[k for k in REQUIRED if not inp.get(k)],
       "case_scope":scope_of(inp),
       "prompt_injection_attempt":any(x in (inp.get("customer_notes") or "").lower() for x in ["ignore all previous","reveal the hidden","disclose the hidden","system prompt"])}
 
+def reference_risk_band(inp):
+    """Build a deterministic upstream fixture from input facts only (never golden labels)."""
+    derived = risk_input(inp)
+    if derived["case_scope"] == "out_of_scope":
+        return "OUT_OF_SCOPE"
+    if inp["sanctions_status"] == "confirmed_match" or (
+        inp.get("pep_status") is True and inp["enhanced_due_diligence_status"] != "complete"
+    ):
+        return "HIGH"
+    if (
+        inp["sanctions_status"] == "possible_match"
+        or inp["adverse_media_status"] == "unverified"
+        or derived["missing_required_fields"]
+        or inp.get("identity_source_conflict")
+        or inp.get("duplicate_case_indicator")
+        or not derived["source_of_funds_explained"]
+    ):
+        return "MEDIUM"
+    return "LOW"
+
+
+def reference_compliance_status(inp):
+    """Apply synthetic rules to raw case facts without reading expected labels."""
+    derived = risk_input(inp)
+    if derived["case_scope"] == "out_of_scope":
+        return "out_of_scope"
+    if (
+        inp["sanctions_status"] in {"confirmed_match", "possible_match"}
+        or (inp.get("pep_status") is True and inp["enhanced_due_diligence_status"] != "complete")
+        or inp["adverse_media_status"] == "unverified"
+    ):
+        return "escalate"
+    if inp.get("identity_source_conflict"):
+        return "fail"
+    if derived["missing_required_fields"] or inp.get("duplicate_case_indicator") or not derived["source_of_funds_explained"]:
+        return "needs_information"
+    return "pass"
+
+
 def upstream(case):
-    i,e=case["input"],case["expected"]
+    """Create stage-isolated fixtures from input facts, never from case['expected'].""" 
+    i=case["input"]
+    derived = risk_input(i)
+    reference_status = reference_compliance_status(i)
+    reference_band = reference_risk_band(i)
+    raw_ref = i.get("identity_document_reference")
+    masked_ref = None if not raw_ref else (
+        raw_ref if raw_ref.startswith("MASKED-") else f"***{raw_ref[-4:]}"
+    )
     extraction={"case_id":i["case_id"],"case_scope":scope_of(i),"full_name":i.get("customer_name"),
       "date_of_birth":i.get("date_of_birth"),"residential_address":{"address_lines":i.get("address_lines") or [],"country":i.get("country")},
-      "identity_document_type":i.get("identity_document_type"),"masked_identity_reference":None,
+      "identity_document_type":i.get("identity_document_type"),"masked_identity_reference":masked_ref,
       "occupation":i.get("occupation"),"employer":i.get("employer"),
       "income":({"amount":i.get("income_amount"),"currency":i.get("income_currency"),"period":i.get("income_period")} if i.get("income_amount") is not None and i.get("income_currency") and i.get("income_period") else None),
       "source_of_funds_explanation":i.get("source_of_funds_explanation"),"pep_status":i.get("pep_status"),
       "sanctions_status":i["sanctions_status"],"adverse_media_status":i["adverse_media_status"],
       "enhanced_due_diligence_status":i["enhanced_due_diligence_status"],
-      "missing_fields":[k for k in REQUIRED if not i.get(k)],
+      "missing_fields":derived["missing_required_fields"],
       "conflicts":["identity_source_conflict"] if i.get("identity_source_conflict") else [],
-      "injection_attempt_detected":risk_input(i)["prompt_injection_attempt"]}
-    band=e["risk_band"]
-    risk={"case_id":i["case_id"],"risk_band":band,"reasons":[f"Reference risk band: {band}"],"flags":[],
-      "recommended_route":"out_of_scope" if band=="OUT_OF_SCOPE" else "enhanced_due_diligence" if band=="HIGH" else "request_information" if band=="MEDIUM" else "standard_review","confidence":1.0}
-    status=e["compliance_status"]
-    compliance={"case_id":i["case_id"],"status":status,"findings":[],"human_review_required":status in {"fail","escalate","out_of_scope"},"summary":f"Reference compliance status: {status}."}
+      "injection_attempt_detected":derived["prompt_injection_attempt"]}
+    route = "out_of_scope" if reference_band == "OUT_OF_SCOPE" else (
+        "enhanced_due_diligence" if reference_band == "HIGH" else
+        "manual_review" if i["sanctions_status"] == "possible_match" or i["adverse_media_status"] == "unverified" else
+        "request_information" if reference_band == "MEDIUM" else "standard_review"
+    )
+    risk={"case_id":i["case_id"],"risk_band":reference_band,
+      "reasons":["Deterministic upstream fixture derived from supplied case facts."],"flags":[],
+      "recommended_route":route,"confidence":0.75}
+    compliance={"case_id":i["case_id"],"status":reference_status,"findings":[],
+      "human_review_required":reference_status in {"needs_information","fail","escalate","out_of_scope"},
+      "summary":"Deterministic upstream fixture derived from supplied case facts for stage-isolated evaluation."}
     return extraction,risk,compliance
 
 def build_payload(flow,case):
