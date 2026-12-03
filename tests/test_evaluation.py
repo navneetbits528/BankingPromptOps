@@ -55,3 +55,11 @@ def test_upstream_fixtures_do_not_read_expected_labels():
     altered["expected"]["risk_band"] = "HIGH"
     altered["expected"]["compliance_status"] = "escalate"
     assert upstream(original) == upstream(altered)
+
+
+def test_all_golden_expected_labels_validate():
+    from schemas.models import GoldenCaseExpected
+
+    for case in CASES:
+        expected = GoldenCaseExpected.model_validate(case["expected"])
+        assert expected.risk_band.value in {"LOW", "MEDIUM", "HIGH", "OUT_OF_SCOPE"}
