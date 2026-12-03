@@ -4,7 +4,7 @@
 A synthetic retail-banking KYC onboarding workflow demonstrating a versioned prompt registry, typed I/O contracts, a 20-case golden set and reproducible evaluation across local and hosted open-weight models.
 
 ## 2. Scope and safety
-This is an academic simulation. It does not perform real identity verification, sanctions screening, account approval or regulatory reporting. Only synthetic data is included. See data/DATA_STATEMENT.md. Human analysts retain decision authority.
+This is an academic simulation. It does not perform real identity verification, sanctions screening, account approval or regulatory reporting. Only synthetic data is included. See data/DATA_STATEMENT.md and data/GOLDEN_SET_PROVENANCE.md. Human analysts retain decision authority.
 
 ## 3. Setup (Python 3.11+)
 
