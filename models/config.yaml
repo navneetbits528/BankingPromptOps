@@ -1,31 +1,31 @@
-
 providers:
   ollama:
     base_url_env: OLLAMA_BASE_URL
     timeout_seconds: 240
     temperature: 0
-
   groq:
     base_url_env: GROQ_BASE_URL
     api_key_env: GROQ_API_KEY
     timeout_seconds: 120
     temperature: 0
-
+    input_usd_per_million: 0.075
+    output_usd_per_million: 0.30
+    pricing_source: https://console.groq.com/docs/model/openai/gpt-oss-20b
+    pricing_checked: "2026-12-03"
 models:
   qwen3:
     provider: ollama
     family: Qwen
     model_env: QWEN_MODEL
     default_model: qwen3:8b
-
   deepseek:
     provider: ollama
     family: DeepSeek
     model_env: DEEPSEEK_MODEL
     default_model: deepseek-r1:7b
-
   gpt_oss:
     provider: groq
     family: OpenAI gpt-oss
     model_env: GROQ_MODEL
     default_model: openai/gpt-oss-20b
+    quantization: "Groq provider-managed TruePoint Numerics"

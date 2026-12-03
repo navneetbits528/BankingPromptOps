@@ -1,66 +1,88 @@
 # BankingPromptOps – Part B
 
 ## 1. Project
-A synthetic retail-banking KYC onboarding workflow demonstrating a versioned prompt registry, typed I/O contracts, automated golden-set evaluation and cross-model comparison.
+A synthetic retail-banking KYC onboarding workflow demonstrating a versioned prompt registry, typed I/O contracts, a 20-case golden set and reproducible evaluation across local and hosted open-weight models.
 
 ## 2. Scope and safety
-This is an academic simulation. It does not perform real identity verification, sanctions screening, account approval or regulatory reporting. Only synthetic data is included. See `data/DATA_STATEMENT.md`.
+This is an academic simulation. It does not perform real identity verification, sanctions screening, account approval or regulatory reporting. Only synthetic data is included. See data/DATA_STATEMENT.md. Human analysts retain decision authority.
 
 ## 3. Setup (Python 3.11+)
-```bash
-uv venv
+
+```powershell
 uv sync
-cp .env.example .env
+Copy-Item .env.example .env
 ```
-Install Ollama separately, then pull the three permitted model families. Example tags are hardware-dependent:
-```bash
+
+Configure Ollama locally for Qwen and DeepSeek, and configure Groq for hosted GPT-OSS in your private .env file. Never commit .env or API keys.
+
+Example .env values:
+
+```env
+OLLAMA_BASE_URL=http://localhost:11434
+QWEN_MODEL=qwen3:8b
+DEEPSEEK_MODEL=deepseek-r1:7b
+GROQ_API_KEY=your_groq_api_key
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+Pull and verify the local models you actually have available:
+
+```powershell
 ollama pull qwen3:8b
-ollama pull deepseek-r1:8b
-ollama pull gpt-oss:20b
+ollama pull deepseek-r1:7b
 ollama list
 ```
-Update `.env` and `models/config.yaml` to match the exact tags actually installed. gpt-oss-20b may require substantial RAM/VRAM; do not claim it was evaluated if it could not be run.
+
+The Groq GPT-OSS 20B model is hosted and should not be pulled through Ollama for this evaluation configuration.
 
 ## 4. Tests and prompt token count
-```bash
+
+```powershell
 uv run pytest -q
 uv run python token_count.py
 ```
-The supplied token-count script uses `cl100k_base` as a reproducible proxy. The assignment asks for a tokenizer of at least one target model; for final evidence, run the matching model tokenizer (for example through Hugging Face Transformers) and record exact model/tokenizer revision. Do not claim the 4,000-token criterion is met until the measured total is at least 4,000 and each prompt is at least 500.
 
-## 5. Run evaluation
-Start Ollama, then run one command per model:
-```bash
-uv run python eval/evaluate.py --model qwen3:8b --prompt-version 1.1.0
-uv run python eval/evaluate.py --model deepseek-r1:8b --prompt-version 1.1.0
-uv run python eval/evaluate.py --model gpt-oss:20b --prompt-version 1.1.0
-```
-Compare prompt versions:
-```bash
-uv run python eval/evaluate.py --model qwen3:8b --prompt-version 1.0.0
-uv run python eval/evaluate.py --model qwen3:8b --prompt-version 1.1.0
-```
-Each run writes per-case JSONL and a summary JSON under `eval/results/<model-tag>/`.
+The supplied token-count script uses cl100k_base as a reproducible proxy. The assignment asks for a tokenizer of at least one target model; for final evidence, run the matching model tokenizer and record its exact model/tokenizer revision. Do not claim the 4,000-token criterion is met until the measured total is at least 4,000 and each prompt is at least 500.
 
-## 6. Registry API
-```python
-from registry.registry import PromptRegistry
-registry = PromptRegistry()
-entry = registry.get("risk_classifier", version="1.1.0", model="qwen3")
-rendered = registry.render(
-    "risk_classifier", "1.1.0",
-    case_payload={"case_id":"KYC-0001"},
-    business_policy="...",
-    few_shots=[],
-    output_json_schema={}
-)
+## 5. Evaluation commands
+
+Evaluate the risk workflow:
+
+```powershell
+uv run python -m eval.evaluate --provider ollama --model qwen3:8b --prompt-id risk_classifier --prompt-version 1.1.0
+uv run python -m eval.evaluate --provider ollama --model deepseek-r1:7b --prompt-id risk_classifier --prompt-version 1.1.0
+uv run python -m eval.evaluate --provider groq --model openai/gpt-oss-20b --prompt-id risk_classifier --prompt-version 1.1.0
 ```
 
-## 7. Interpretation and reporting
-Report schema validity on first pass separately from any repair. The current baseline evaluator deliberately does not silently repair invalid outputs. It records failures. The included evaluator currently benchmarks the risk-classifier prompt across the golden set; extend the same harness to the other three prompt/schema pairs before claiming full prompt-by-model coverage. Record provider, exact model tag, quantisation, hardware, elapsed time, token counts and any unavailable model.
+Evaluate all four prompts for one model:
+
+```powershell
+uv run python -m eval.evaluate --provider groq --model openai/gpt-oss-20b --workflow all --prompt-version 1.0.0
+```
+
+The default behaviour makes at most one repair request after invalid JSON/schema output. Use --no-repair to measure only first-pass behaviour. Per-case JSONL and summary JSON are written to eval/results/<provider>_<model>/<prompt-id>_<version>/. For the required version comparison, evaluate risk_classifier 1.0.0 and 1.1.0 with the same model, provider, dataset and repair setting.
+
+## 6. Metrics and interpretation
+The harness records first-pass and after-repair schema validity separately, repair attempts/successes, workflow task metrics, P50/P95 latency, provider token usage (or a clearly identified cl100k estimate when provider usage is absent), and estimated cost.
+
+Task metrics are scoped as follows:
+- risk_classifier: risk-band exact match against the golden label.
+- compliance_validator: compliance-status exact match.
+- review_summarizer: operational-status and risk-band match.
+- kyc_extractor: exact match on eight directly source-copyable fields only; nested/normalised extraction is not scored because the golden set does not contain complete reference extraction objects.
+
+Compliance and summarizer are evaluated in stage-isolated mode: their input includes deterministic upstream fixtures derived from golden reference labels. This isolates the prompt stage and is not an end-to-end chained model evaluation. Do not describe it as end-to-end performance. Extend the dataset with independently reviewed upstream outputs and expected full output objects before claiming complete semantic accuracy for extraction or summarisation.
+
+Groq GPT-OSS 20B list-rate estimate is configured as $0.075 per 1M input tokens and $0.30 per 1M output tokens; rates can change. Verify the official model pricing page before submission: https://console.groq.com/docs/model/openai/gpt-oss-20b. Ollama cost is reported as $0 for API charges only; local compute/electricity is excluded.
+
+Record exact model IDs/tags, provider, provider quantisation details, laptop/hardware and local model quantisation for the report. Never claim an evaluation was run unless the corresponding output artifact exists.
+
+## 7. Registry API
+The PromptRegistry supports listing prompts, retrieving a version, resolving model variants and rendering a Jinja2 template.
 
 ## 8. Model migration decision
-Use measured evidence, not assumptions. Candidate regression gates: first-pass schema validity >=95%; macro-F1 decline no more than 0.02 absolute; P95 latency within the operational budget; no critical rule regression. Use shadow evaluation before canary deployment and retain rollback to the previous model/prompt pair.
+Use measured evidence, not assumptions. Candidate regression gates: first-pass schema validity >=95%; no more than 0.02 absolute task-metric decline; P95 latency within the operational budget; and no critical compliance-rule regression. Use shadow evaluation, a limited canary and rollback to the previous model/prompt pair.
 
 ## 9. Academic integrity
-AI assistance was used to generate project boilerplate and a starter implementation. The student must review and adapt the business policy, verify all golden-set expected labels, run the models, analyse failures and write the final reflection independently.
+AI assistance was used to generate project boilerplate and a starter implementation. The student must review and adapt the business policy, verify all golden-set expected labels, run the models, inspect failures, and write the final analysis/reflection independently.
