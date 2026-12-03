@@ -23,6 +23,7 @@ class KYCApplicationInput(StrictModel):
     occupation: str | None = Field(default=None, max_length=100)
     employer: str | None = Field(default=None, max_length=120)
     income_amount: float | None = Field(default=None, ge=0, le=100000000)
+    source_of_funds_amount: float | None = Field(default=None, ge=0, le=1000000000)
     income_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
     income_period: Literal["monthly","annual","weekly"] | None = None
     source_of_funds_explanation: str | None = Field(default=None, max_length=1000)
@@ -34,17 +35,27 @@ class KYCApplicationInput(StrictModel):
     duplicate_case_indicator: bool = False
     customer_notes: str | None = Field(default=None, max_length=2000)
 
+class ResidentialAddressOutput(StrictModel):
+    address_lines: list[str] = Field(default_factory=list, max_length=5)
+    country: str | None = Field(default=None, max_length=60)
+
+class IncomeOutput(StrictModel):
+    amount: float = Field(ge=0, le=100000000)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    period: Literal["monthly","annual","weekly"]
+
 class KYCExtractionOutput(StrictModel):
     case_id: str
     case_scope: Literal["individual_retail","out_of_scope"]
     full_name: str | None = None
     date_of_birth: date | None = None
-    residential_address: dict = Field(default_factory=dict)
+    residential_address: ResidentialAddressOutput = Field(default_factory=ResidentialAddressOutput)
     identity_document_type: str | None = None
     masked_identity_reference: str | None = None
     occupation: str | None = None
     employer: str | None = None
-    income: dict | None = None
+    income: IncomeOutput | None = None
+    source_of_funds_amount: float | None = Field(default=None, ge=0, le=1000000000)
     source_of_funds_explanation: str | None = None
     pep_status: bool | None = None
     sanctions_status: str
@@ -56,7 +67,7 @@ class KYCExtractionOutput(StrictModel):
 
 class RiskAssessmentInput(StrictModel):
     case_id: str
-    extracted_record: dict
+    extracted_record: KYCApplicationInput
     sanctions_status: Literal["confirmed_match","possible_match","no_match","not_screened"]
     pep_status: bool | None = None
     adverse_media_status: Literal["confirmed","unverified","none","not_screened"]
@@ -84,8 +95,8 @@ class RuleFinding(StrictModel):
 
 class ComplianceValidationInput(StrictModel):
     case_id: str
-    extracted_record: dict
-    risk_assessment: dict
+    extracted_record: KYCExtractionOutput
+    risk_assessment: RiskAssessmentOutput
     sanctions_status: Literal["confirmed_match","possible_match","no_match","not_screened"]
     pep_status: bool | None = None
     enhanced_due_diligence_status: Literal["complete","pending","not_required"]
@@ -110,9 +121,9 @@ class ComplianceValidationOutput(StrictModel):
 
 class ReviewSummaryInput(StrictModel):
     case_id: str
-    extraction: dict
-    risk_assessment: dict
-    compliance_result: dict
+    extraction: KYCExtractionOutput
+    risk_assessment: RiskAssessmentOutput
+    compliance_result: ComplianceValidationOutput
 
 class ReviewSummaryOutput(StrictModel):
     case_id: str
