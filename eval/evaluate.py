@@ -76,10 +76,13 @@ def build_payload(flow,case):
 
 def resolve(model,provider):
     provider = provider if provider!="auto" else ("groq" if model.startswith("openai/") else "ollama")
-    mc=next((v for v in CFG["models"].values() if v["provider"]==provider and model in {v["default_model"],os.getenv(v.get("model_env",""),"")}),None)
-    if mc is None: mc=next(v for v in CFG["models"].values() if v["provider"]==provider)
+    found=next(((key,v) for key,v in CFG["models"].items() if v["provider"]==provider and model in {v["default_model"],os.getenv(v.get("model_env",""),"")}),None)
+    if found is None:
+        found=next(((key,v) for key,v in CFG["models"].items() if v["provider"]==provider),None)
+    if found is None: raise ValueError(f"No model is configured for provider {provider}")
+    model_key,mc=found
     pc=CFG["providers"][provider]
-    return provider,model,{**pc,**mc}
+    return provider,model,{**pc,**mc,"model_key":model_key}
 
 def generate(provider,model,prompt,cfg,timeout):
     start=time.perf_counter()
@@ -112,15 +115,16 @@ def task_metric(flow,obj,case):
         target={"pass":"ready_for_analyst_review","needs_information":"needs_information","fail":"escalated","escalate":"escalated","out_of_scope":"out_of_scope"}[e["compliance_status"]]
         return ("review_decision_accuracy",float(obj.operational_status==target and obj.risk_band.value==e["risk_band"]))
     i=case["input"]
+    normalized=obj.model_dump(mode="json")
     fields={"case_id":i["case_id"],"full_name":i.get("customer_name"),"date_of_birth":i.get("date_of_birth"),
       "occupation":i.get("occupation"),"employer":i.get("employer"),"pep_status":i.get("pep_status"),
       "sanctions_status":i["sanctions_status"],"adverse_media_status":i["adverse_media_status"]}
-    return ("direct_source_field_exact_match",sum(getattr(obj,k)==v for k,v in fields.items())/len(fields))
+    return ("direct_source_field_exact_match",sum(normalized.get(k)==v for k,v in fields.items())/len(fields))
 
 def evaluate_one(flow,version,provider,model,cfg,case,registry,timeout,repair):
     in_name,out_name=FLOWS[flow]; input_model=getattr(S,in_name); output_model=getattr(S,out_name)
     payload=input_model.model_validate(build_payload(flow,case)).model_dump(mode="json")
-    prompt=registry.render(flow,version,model=next((k for k,v in CFG["models"].items() if v["provider"]==provider and v["default_model"]==model),"gpt_oss" if provider=="groq" else "qwen3"),
+    prompt=registry.render(flow,version,model=cfg["model_key"],
       case_payload=payload,business_policy=POLICY,few_shots=[],output_json_schema=output_model.model_json_schema())
     row={"case_id":case["id"],"prompt_id":flow,"prompt_version":version,"provider":provider,"model":model,
       "input_chars":len(prompt),"output_chars":0,"latency_seconds":None,"schema_valid_first_pass":False,
