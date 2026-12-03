@@ -61,6 +61,8 @@ Evaluate all four prompts for one model:
 uv run python -m eval.evaluate --provider groq --model openai/gpt-oss-20b --workflow all --prompt-version 1.0.0
 ```
 
+After any change to prompt templates, schemas, or deterministic upstream-fixture logic, regenerate the affected evaluation outputs before using them in the report. Results generated with earlier fixture logic must not be presented as results for the current implementation. Keep provider rate-limit failures separate from model/schema failures.
+
 The default behaviour makes at most one repair request after invalid JSON/schema output. Use --no-repair to measure only first-pass behaviour. Per-case JSONL and summary JSON are written to eval/results/<provider>_<model>/<prompt-id>_<version>/. For the required version comparison, evaluate risk_classifier 1.0.0 and 1.1.0 with the same model, provider, dataset and repair setting.
 
 ## 6. Metrics and interpretation
