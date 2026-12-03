@@ -72,7 +72,7 @@ Task metrics are scoped as follows:
 - review_summarizer: operational-status and risk-band match.
 - kyc_extractor: exact match on eight directly source-copyable fields only; nested/normalised extraction is not scored because the golden set does not contain complete reference extraction objects.
 
-Compliance and summarizer are evaluated in stage-isolated mode: their input includes deterministic upstream fixtures derived from golden reference labels. This isolates the prompt stage and is not an end-to-end chained model evaluation. Do not describe it as end-to-end performance. Extend the dataset with independently reviewed upstream outputs and expected full output objects before claiming complete semantic accuracy for extraction or summarisation.
+Compliance and summarizer are evaluated in stage-isolated mode: their input includes deterministic upstream fixtures derived only from raw case facts using the synthetic rule logic. The fixtures do not read golden expected labels. This isolates the prompt stage and is not an end-to-end chained model evaluation. Do not describe it as end-to-end performance. Extend the dataset with independently reviewed upstream outputs and expected full output objects before claiming complete semantic accuracy for extraction or summarisation.
 
 Groq GPT-OSS 20B list-rate estimate is configured as $0.075 per 1M input tokens and $0.30 per 1M output tokens; rates can change. Verify the official model pricing page before submission: https://console.groq.com/docs/model/openai/gpt-oss-20b. Ollama cost is reported as $0 for API charges only; local compute/electricity is excluded.
 
