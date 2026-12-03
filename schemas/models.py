@@ -50,17 +50,17 @@ class KYCExtractionOutput(StrictModel):
     full_name: str | None = None
     date_of_birth: date | None = None
     residential_address: ResidentialAddressOutput = Field(default_factory=ResidentialAddressOutput)
-    identity_document_type: str | None = None
-    masked_identity_reference: str | None = None
+    identity_document_type: Literal["passport","national_id","driving_licence","other"] | None = None
+    masked_identity_reference: str | None = Field(default=None, max_length=80)
     occupation: str | None = None
     employer: str | None = None
     income: IncomeOutput | None = None
     source_of_funds_amount: float | None = Field(default=None, ge=0, le=1000000000)
     source_of_funds_explanation: str | None = None
     pep_status: bool | None = None
-    sanctions_status: str
-    adverse_media_status: str
-    enhanced_due_diligence_status: str
+    sanctions_status: Literal["confirmed_match","possible_match","no_match","not_screened"]
+    adverse_media_status: Literal["confirmed","unverified","none","not_screened"]
+    enhanced_due_diligence_status: Literal["complete","pending","not_required"]
     missing_fields: list[str] = Field(default_factory=list)
     conflicts: list[str] = Field(default_factory=list)
     injection_attempt_detected: bool = False
