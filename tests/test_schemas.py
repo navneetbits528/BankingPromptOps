@@ -45,5 +45,14 @@ def test_nested_kyc_output_models_reject_invalid_income_currency():
 def test_risk_input_does_not_treat_income_as_source_of_funds_amount():
     from eval.evaluate import risk_input
 
-    case = next(item for item in CASES if item["id"] == "GS-01")["input"]
-    assert risk_input(case)["source_of_funds_amount"] is None
+    # Keep this unit test independent of the golden-set fixture collection.
+    case = KYCApplicationInput(
+        case_id="KYC-TEST-INCOME",
+        income_amount=75000,
+        income_currency="INR",
+        income_period="monthly",
+    ).model_dump(mode="json")
+
+    derived = risk_input(case)
+    assert derived["source_of_funds_amount"] is None
+    assert derived["source_of_funds_explained"] is False
