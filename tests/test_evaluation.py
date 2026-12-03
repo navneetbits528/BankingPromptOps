@@ -44,3 +44,14 @@ def test_summary_reports_repair_and_token_metrics():
     assert summary['repair_successes'] == 1 and summary['tokens_total'] == 45
     assert summary['task_metric_mean'] == 0.5
     assert summary['estimated_cost_usd_total'] == pytest.approx(0.03)
+
+
+def test_upstream_fixtures_do_not_read_expected_labels():
+    from copy import deepcopy
+    from eval.evaluate import upstream
+
+    original = CASES[0]
+    altered = deepcopy(original)
+    altered["expected"]["risk_band"] = "HIGH"
+    altered["expected"]["compliance_status"] = "escalate"
+    assert upstream(original) == upstream(altered)
