@@ -145,7 +145,7 @@ def evaluate_one(flow,version,provider,model,cfg,case,registry,timeout,repair):
                 fixed,dt,ru=generate(provider,model,rp,cfg,timeout); elapsed+=dt
                 pt+=ru["prompt_tokens"] if ru["prompt_tokens"] is not None else token_count(rp)
                 ct+=ru["completion_tokens"] if ru["completion_tokens"] is not None else token_count(fixed)
-                obj=output_model.model_validate(clean_json(fixed)); row["schema_valid_after_repair"]=True; row["repair_succeeded"]=True; row["prediction"]=obj.model_dump(mode="json")
+                obj=output_model.model_validate(clean_json(fixed)); row["schema_valid_after_repair"]=True; row["repair_succeeded"]=True; row["prediction"]=obj.model_dump(mode="json"); row["error"]=None
     except Exception as exc:
         row["error"]=row["error"] or f"{type(exc).__name__}: {exc}"
     row["first_pass_error"]=first_err; row["latency_seconds"]=elapsed or None
@@ -157,6 +157,8 @@ def evaluate_one(flow,version,provider,model,cfg,case,registry,timeout,repair):
     else: row["estimated_cost_usd"]=0.0
     if row["prediction"] is not None:
         obj=output_model.model_validate(row["prediction"]); row["metric_name"],row["metric_correct"]=task_metric(flow,obj,case)
+        row["predicted_risk"]=getattr(getattr(obj,"risk_band",None),"value",None)
+        row["predicted_compliance_status"]=getattr(obj,"status",None)
     else: row["metric_name"],row["metric_correct"]=None,None
     row["expected_risk"]=case["expected"].get("risk_band"); row["expected_compliance_status"]=case["expected"].get("compliance_status")
     return row
