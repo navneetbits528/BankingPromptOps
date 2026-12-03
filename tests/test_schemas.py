@@ -24,3 +24,26 @@ def test_risk_prompt_has_two_versions():
     reg=PromptRegistry()
     assert reg.get("risk_classifier","1.0.0")
     assert reg.get("risk_classifier","1.1.0")
+
+
+def test_nested_kyc_output_models_reject_invalid_income_currency():
+    from pydantic import ValidationError
+    from schemas.models import KYCExtractionOutput
+
+    with pytest.raises(ValidationError):
+        KYCExtractionOutput(
+            case_id="KYC-TEST",
+            case_scope="individual_retail",
+            residential_address={"address_lines": ["1 Test Road"], "country": "India"},
+            income={"amount": 1000, "currency": "RUPEES", "period": "monthly"},
+            sanctions_status="no_match",
+            adverse_media_status="none",
+            enhanced_due_diligence_status="not_required",
+        )
+
+
+def test_risk_input_does_not_treat_income_as_source_of_funds_amount():
+    from eval.evaluate import risk_input
+
+    case = next(item for item in CASES if item["id"] == "GS-01")["input"]
+    assert risk_input(case)["source_of_funds_amount"] is None
