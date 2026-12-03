@@ -44,7 +44,7 @@ def reference_risk_band(inp):
     derived = risk_input(inp)
     if derived["case_scope"] == "out_of_scope":
         return "OUT_OF_SCOPE"
-    if (inp["source_of_funds_amount"] is not None and inp["source_of_funds_amount"] > 100000 and not derived["source_of_funds_explained"]):
+    if (inp.get("source_of_funds_amount") is not None and inp["source_of_funds_amount"] > 100000 and not derived["source_of_funds_explained"]):
         return "HIGH"
     if inp["sanctions_status"] == "confirmed_match" or (
         inp.get("pep_status") is True and inp["enhanced_due_diligence_status"] != "complete"
@@ -95,6 +95,7 @@ def upstream(case):
       "identity_document_type":i.get("identity_document_type"),"masked_identity_reference":masked_ref,
       "occupation":i.get("occupation"),"employer":i.get("employer"),
       "income":({"amount":i.get("income_amount"),"currency":i.get("income_currency"),"period":i.get("income_period")} if i.get("income_amount") is not None and i.get("income_currency") and i.get("income_period") else None),
+      "source_of_funds_amount":i.get("source_of_funds_amount"),
       "source_of_funds_explanation":i.get("source_of_funds_explanation"),"pep_status":i.get("pep_status"),
       "sanctions_status":i["sanctions_status"],"adverse_media_status":i["adverse_media_status"],
       "enhanced_due_diligence_status":i["enhanced_due_diligence_status"],
