@@ -1,0 +1,48 @@
+﻿{
+  "experiment": "BankingPromptOps Risk Classifier",
+  "dataset_cases": 20,
+  "results": [
+    {
+      "model": "qwen3:8B",
+      "prompt_version": "1.0.0",
+      "schema_validity": 0.90,
+      "accuracy": 0.65,
+      "macro_f1": 0.5614718615,
+      "latency_p50_seconds": 171.1061,
+      "latency_p95_seconds": 238.9854
+    },
+    {
+      "model": "deepseek-r1:7b",
+      "prompt_version": "1.0.0",
+      "schema_validity": 0.90,
+      "accuracy": 0.40,
+      "macro_f1": 0.2866666667,
+      "latency_p50_seconds": 141.0057,
+      "latency_p95_seconds": 204.0200
+    },
+    {
+      "model": "qwen3:8B",
+      "prompt_version": "1.1.0",
+      "schema_validity": 0.80,
+      "accuracy": 0.75,
+      "macro_f1": 0.6492063492,
+      "latency_p50_seconds": 173.7363,
+      "latency_p95_seconds": 227.0930
+    },
+    {
+      "model": "deepseek-r1:7b",
+      "prompt_version": "1.1.0",
+      "schema_validity": 1.00,
+      "accuracy": 0.60,
+      "macro_f1": 0.6666666667,
+      "latency_p50_seconds": 119.1739,
+      "latency_p95_seconds": 139.7248
+    }
+  ],
+  "notes": [
+    "All results are from actual 20-case evaluation runs.",
+    "Only risk_classifier has been evaluated so far.",
+    "Schema validity represents first-pass validity.",
+    "Token usage, cost and after-repair validity have not yet been measured."
+  ]
+}

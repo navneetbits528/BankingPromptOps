@@ -1,0 +1,11 @@
+flowchart TD
+ A[Synthetic KYC Application] --> B[Prompt Registry YAML]
+ B --> C[1. KYC Extractor]
+ C --> D[2. Risk Classifier]
+ D --> E[3. Compliance Validator]
+ E --> F[4. Review Summariser]
+ F --> G[Human Analyst]
+ H[Golden Set JSONL] --> I[Evaluation Harness]
+ B --> I
+ I --> J[Qwen / DeepSeek / gpt-oss]
+ J --> K[Per-case logs and metrics]

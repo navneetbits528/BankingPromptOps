@@ -1,0 +1,3 @@
+# Data handling statement
+
+This project uses entirely synthetic retail-banking KYC examples created for an academic prototype. No real customer records, identity numbers, account numbers, contact details, employer records, sanctions data or confidential organisational information are included. Names and values are fictional placeholders. The policy thresholds and rule catalogue are illustrative classroom rules and are not a representation of any bank's actual policy or any jurisdiction's legal requirements. In a production deployment, data minimisation, access controls, encryption, retention limits, approved screening services and legal/compliance review would be mandatory.

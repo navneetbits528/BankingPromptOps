@@ -1,0 +1,13 @@
+﻿{
+  "model": "deepseek-r1:7b",
+  "prompt_id": "risk_classifier",
+  "prompt_version": "1.0.0",
+  "cases": 20,
+  "schema_valid_first_pass_rate": 0.90,
+  "risk_accuracy": 0.40,
+  "risk_macro_f1": 0.2866666667,
+  "latency_p50_seconds": 141.0057,
+  "latency_p95_seconds": 204.0200,
+  "avg_input_chars": 9599.7,
+  "avg_output_chars": 285.25
+}

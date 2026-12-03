@@ -1,0 +1,34 @@
+policy_name: Synthetic Retail KYC Onboarding Policy
+policy_version: "1.0"
+scope: individual retail onboarding only
+rules:
+  - id: KYC-001
+    rule: Full name is mandatory.
+  - id: KYC-002
+    rule: Date of birth must be valid and not in the future.
+  - id: KYC-003
+    rule: Residential address and country are mandatory.
+  - id: KYC-004
+    rule: Identity document type must be recognised.
+  - id: KYC-005
+    rule: Identity document reference must be present and masked.
+  - id: KYC-006
+    rule: Occupation is mandatory.
+  - id: KYC-007
+    rule: Source of funds must be meaningfully explained.
+  - id: KYC-008
+    rule: PEP cases require enhanced due diligence.
+  - id: KYC-009
+    rule: Confirmed sanctions match requires escalation.
+  - id: KYC-010
+    rule: Possible sanctions match requires manual review.
+  - id: KYC-011
+    rule: Identity-source conflicts cannot pass.
+  - id: KYC-012
+    rule: Missing required fields cannot pass.
+  - id: KYC-013
+    rule: Corporate onboarding is out of scope.
+  - id: KYC-017
+    rule: Unexplained source-of-funds amount above 100000 requires enhanced review.
+thresholds:
+  unexplained_source_of_funds: 100000

@@ -1,0 +1,13 @@
+﻿{
+  "model": "qwen3:8B",
+  "prompt_id": "risk_classifier",
+  "prompt_version": "1.1.0",
+  "cases": 20,
+  "schema_valid_first_pass_rate": 0.80,
+  "risk_accuracy": 0.75,
+  "risk_macro_f1": 0.6492063492,
+  "latency_p50_seconds": 173.7363,
+  "latency_p95_seconds": 227.0930,
+  "avg_input_chars": 9718.7,
+  "avg_output_chars": 317.35
+}
