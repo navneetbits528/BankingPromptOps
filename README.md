@@ -43,7 +43,7 @@ uv run pytest -q
 uv run python token_count.py
 ```
 
-The supplied token-count script uses cl100k_base as a reproducible proxy. The assignment asks for a tokenizer of at least one target model; for final evidence, run the matching model tokenizer and record its exact model/tokenizer revision. Do not claim the 4,000-token criterion is met until the measured total is at least 4,000 and each prompt is at least 500.
+The token-count script uses the official `openai/gpt-oss-20b` tokenizer pinned to revision `cbf31f62664d4b1360b3a78427f7b3c3ed8f0fa8`. It counts only each YAML prompt's `template` field; metadata and model configuration are excluded. The default combined total uses the latest version of each distinct workflow, so the historical risk-classifier v1.0.0 is not double-counted. Use `uv run python token_count.py --include-all-versions` to show the total across every stored version as a separate figure. The script reports whether each counted prompt reaches 500 tokens and whether the latest four workflows reach 4,000 tokens combined. Retain its output as submission evidence; do not claim the threshold is met unless both checks pass.
 
 ## 5. Evaluation commands
 
