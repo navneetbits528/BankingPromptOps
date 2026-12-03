@@ -12,6 +12,14 @@ class RiskBand(str, Enum):
     HIGH = "HIGH"
     OUT_OF_SCOPE = "OUT_OF_SCOPE"
 
+class GoldenCaseExpected(StrictModel):
+    """Validated reference labels and case annotations stored in golden_set.jsonl."""
+    risk_band: RiskBand
+    compliance_status: Literal["pass","fail","needs_information","escalate","out_of_scope"]
+    difficulty: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+
+
 class KYCApplicationInput(StrictModel):
     case_id: str = Field(min_length=3, max_length=40)
     customer_name: str | None = Field(default=None, min_length=2, max_length=120)
