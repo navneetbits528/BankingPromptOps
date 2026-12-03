@@ -97,6 +97,10 @@ template: 'You are operating inside a simulated retail-bank customer onboarding 
   not convert currencies. If one component is missing, record the value as incomplete
   rather than guessing.
 
+  6a. source_of_funds_amount is separate from income. Populate it only when the supplied
+  source-of-funds evidence explicitly states an amount. Never copy income_amount into
+  source_of_funds_amount and never infer a source-of-funds amount.
+
   7. Identify document types from explicit labels only: passport, national_id, driving_licence,
   utility_bill, bank_statement, or other. Record whether a document excerpt was supplied,
   not whether it is genuine.
