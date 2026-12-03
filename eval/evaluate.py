@@ -32,7 +32,7 @@ def scope_of(inp):
 def risk_input(inp):
     return {"case_id":inp["case_id"],"extracted_record":inp,
       "sanctions_status":inp["sanctions_status"],"pep_status":inp.get("pep_status"),
-      "adverse_media_status":inp["adverse_media_status"],"source_of_funds_amount":None,  # Income is not a source-of-funds amount; do not conflate them. 
+      "adverse_media_status":inp["adverse_media_status"],"source_of_funds_amount":inp.get("source_of_funds_amount"),
       "source_of_funds_explained":bool(inp.get("source_of_funds_explanation") and len(inp["source_of_funds_explanation"].strip())>15 and inp["source_of_funds_explanation"].strip().lower() not in {"savings","cash"}),
       "identity_source_conflict":inp.get("identity_source_conflict",False),
       "missing_required_fields":[k for k in REQUIRED if not inp.get(k)],
@@ -44,6 +44,8 @@ def reference_risk_band(inp):
     derived = risk_input(inp)
     if derived["case_scope"] == "out_of_scope":
         return "OUT_OF_SCOPE"
+    if (inp["source_of_funds_amount"] is not None and inp["source_of_funds_amount"] > 100000 and not derived["source_of_funds_explained"]):
+        return "HIGH"
     if inp["sanctions_status"] == "confirmed_match" or (
         inp.get("pep_status") is True and inp["enhanced_due_diligence_status"] != "complete"
     ):
