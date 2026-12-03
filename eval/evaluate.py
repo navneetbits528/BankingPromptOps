@@ -71,6 +71,11 @@ def reference_compliance_status(inp):
         inp["sanctions_status"] in {"confirmed_match", "possible_match"}
         or (inp.get("pep_status") is True and inp["enhanced_due_diligence_status"] != "complete")
         or inp["adverse_media_status"] == "unverified"
+        or (
+            inp.get("source_of_funds_amount") is not None
+            and inp["source_of_funds_amount"] > 100000
+            and not derived["source_of_funds_explained"]
+        )
     ):
         return "escalate"
     if inp.get("identity_source_conflict"):
