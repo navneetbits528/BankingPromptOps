@@ -1,24 +1,33 @@
 # Submission checklist
 
-## Verified
-- [x] Automated test suite: user reported 94 passed.
-- [x] Prompt token threshold: user reported 4,940 combined template tokens and all four above 500.
-- [x] Risk-classifier v1.0.0/v1.1.0 comparison artifacts exist for Qwen3:8B and DeepSeek-R1:7B.
+## Repository and implementation
+- [x] Four distinct prompt roles in YAML registry.
+- [x] At least one prompt has multiple semantic versions (Risk Classifier 1.0.0 and 1.1.0).
+- [x] Registry API and model-variant metadata.
+- [x] Pydantic v2 typed schemas and business-rule validation (confirm current test suite before final submission).
+- [x] 20-case synthetic golden set and provenance/data statement.
+- [x] Token-count evidence reported: 4,940 combined latest-template tokens; each prompt >500.
+- [x] Evaluation harness, metrics module and per-case JSONL/summary artifacts.
+- [x] Three open-weight model families represented: Qwen3, DeepSeek-R1 and GPT-OSS 20B.
 
-## Still required before claiming a complete empirical submission
-- [ ] Student verifies all 20 expected golden labels and synthetic business rules.
-- [ ] Confirm complete prompt metadata and schema references for every prompt.
-- [ ] Run complete current evaluation for all four workflows; do not report unavailable runs as tested.
-- [ ] Re-run affected stages after the latest fixture/schema/prompt changes, or explicitly label saved results as historical.
-- [ ] Retry Groq GPT-OSS after quota resets if hosted evaluation is required; record quota errors separately from model failures.
-- [ ] Report first-pass and after-repair schema validity separately.
-- [ ] Report task metrics, P50/P95 latency, token usage, estimated hosted cost and per-case failures from actual artifacts.
-- [ ] Inspect and annotate 2–3 real failure cases.
-- [ ] Record actual model IDs, provider, quantisation and hardware.
-- [ ] Replace assumption-based report sections with analysis of actual experiments.
-- [ ] Export final report PDF (maximum 8 pages) with Anchor / Apply / Analyse / Reflect headings.
-- [ ] Include AI-assistant-use declaration and student review of labels/business rules.
-- [ ] Create submission ZIP excluding .venv, .env, caches and model files.
+## Empirical evidence
+- [x] Saved local Qwen3 and DeepSeek Risk Classifier 1.0.0/1.1.0 comparisons (historical).
+- [x] Saved Groq KYC Extractor 1.0.0 results; GS-07 correctly identified as provider HTTP 429.
+- [x] Saved Groq Review Summarizer 1.0.0 results, including first-pass and after-repair schema metrics.
+- [x] Historical Groq Risk Classifier and Compliance Validator metrics disclosed separately in report/evidence register.
+- [ ] Complete current same-version evaluation matrix for all four workflows and all three model families.
+- [ ] Re-run historical results after the latest fixture/schema changes if a refreshed comparison is required.
+- [ ] Add independently reviewed golden labels and complete expected extraction/summary objects.
+- [ ] Confirm exact model quantisation/build details; currently not recorded.
+- [ ] Student independently reviews and annotates at least 2–3 real failure cases; current report includes the confirmed GS-07 provider failure and Review schema-repair analysis, but further model-output examples need inspection.
+
+## Report and submission packaging
+- [x] Report source contains Anchor, Apply, Analyse and Reflect.
+- [x] AI-assistance declaration included.
+- [ ] Student reviews and personalises the reflection and verifies all golden labels/business rules.
+- [ ] Export and inspect final PDF; maximum 8 pages.
+- [ ] Confirm PDF page count and that no draft/placeholder wording remains.
+- [ ] Create submission ZIP excluding `.env`, `.venv`, caches, model files and secrets.
 
 ## Integrity note
-`docs/report_draft.md` and `docs/ASSUMPTIONS_AND_EVIDENCE.md` distinguish actual saved risk-classifier measurements from assumptions and incomplete runs. Do not submit assumed results as measured model outputs.
+Do not describe historical or unavailable runs as current experiments. Keep provider rate-limit errors separate from model/schema failures. The prototype is stage-isolated for compliance/review and is not an end-to-end chained production system.
