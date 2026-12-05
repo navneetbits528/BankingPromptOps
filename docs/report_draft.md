@@ -96,7 +96,11 @@ The historical Groq Risk Classifier result showed the strongest recorded risk ac
 
 1. **GS-07 KYC:** provider HTTP 429 caused by the TPM limit. The model produced zero output tokens, so this case cannot be judged as an extraction mistake. Mitigation: pace requests, apply bounded exponential backoff with jitter, respect retry-after guidance and record provider errors separately from model/schema failures.
 2. **Review Summarizer schema failures:** six first-pass outputs failed schema validation but all six succeeded after repair. This demonstrates the value of structured output validation and a repair path, while the 30-percentage-point first-pass gap shows that repair should not hide initial formatting weaknesses.
-3. **Local inference latency:** local Qwen and DeepSeek p95 latency was approximately 227 s and 140 s respectively in the saved v1.1.0 runs. The laptop's CPU-bound execution is a practical throughput constraint. A deployment would need workload-based latency targets, batching/queueing and hardware benchmarking.
+3. **DeepSeek-R1 classification miss (GS-04, v1.1.0):** the saved local per-case log records a schema-valid prediction of LOW where the expected label is HIGH. This is a substantive false-negative classification, not a formatting failure. It illustrates why schema validity cannot be treated as decision correctness; high-risk triggers need explicit regression tests and analyst escalation.
+
+4. **Known reference/policy inconsistencies retained:** the audit identified three cases that were not modified, as requested. GS-13 expects HIGH although the raw case does not provide the separate source-of-funds amount used by the deterministic threshold rule; GS-14 expects `needs_information` although the current reference compliance function maps unverified adverse media to `escalate`; and GS-18 uses `not_screened` sanctions status while the current deterministic reference logic does not consistently treat that as a screening hold. These cases remain in the benchmark unchanged. Their labels and related metrics should therefore be interpreted cautiously; the evaluation was not rerun or corrected.
+
+5. **Local inference latency:** local Qwen and DeepSeek p95 latency was approximately 227 s and 140 s respectively in the saved v1.1.0 runs. The laptop's CPU-bound execution is a practical throughput constraint. A deployment would need workload-based latency targets, batching/queueing and hardware benchmarking.
 
 ### Coverage and evidence limitations
 
@@ -110,7 +114,7 @@ The experiments show that model choice and prompt version are task-dependent. On
 
 ### Limitations and next changes
 
-The benchmark is small, synthetic and based on illustrative labels that still require student/domain review. KYC scoring covers only eight directly copyable fields. Compliance and summarisation were evaluated with deterministic upstream fixtures rather than outputs from preceding model stages. Some reported Groq measurements are historical and the full workflow/model matrix is incomplete. Exact model quantisation details were not captured.
+The benchmark is small, synthetic and based on illustrative labels that still require student/domain review. The audit identified unresolved reference/policy inconsistencies in GS-13, GS-14 and GS-18; these were deliberately left unchanged, and no rerun was performed. KYC scoring covers only eight directly copyable fields. Compliance and summarisation were evaluated with deterministic upstream fixtures rather than outputs from preceding model stages. Some reported Groq measurements are historical and the full workflow/model matrix is incomplete. Exact local Ollama quantisation/build details were not captured; Groq reports provider-managed TruePoint Numerics in the model configuration.
 
 Before a stronger evaluation, I would (1) independently review all 20 expected labels against the policy; (2) expand the dataset with more diverse, independently labelled cases and complete expected extraction/summary objects; (3) rerun all affected stages after prompt/schema/fixture changes; (4) capture model build, quantisation, hardware, provider usage and costs; (5) add end-to-end chained tests and annotate further real failure cases; and (6) test rate-limit handling under controlled load.
 
