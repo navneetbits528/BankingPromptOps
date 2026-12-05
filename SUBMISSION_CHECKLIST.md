@@ -19,7 +19,9 @@
 - [ ] Re-run historical results after the latest fixture/schema changes if a refreshed comparison is required.
 - [ ] Add independently reviewed golden labels and complete expected extraction/summary objects.
 - [ ] Confirm exact model quantisation/build details; currently not recorded.
-- [ ] Student independently reviews and annotates at least 2–3 real failure cases; current report includes the confirmed GS-07 provider failure and Review schema-repair analysis, but further model-output examples need inspection.
+- [x] Annotated real failure evidence: Groq GS-07 HTTP 429; Review Summarizer GS-01 first-pass key_findings length violation (12 items, repaired); DeepSeek-R1 GS-04 schema-valid LOW prediction against expected HIGH.
+- [x] Disclosed unresolved golden/policy inconsistencies in GS-13, GS-14 and GS-18; retained unchanged by decision, with no evaluation rerun.
+- [ ] Confirm exact local Ollama quantisation/build details using `ollama show` and record them if available.
 
 ## Report and submission packaging
 - [x] Report source contains Anchor, Apply, Analyse and Reflect.
