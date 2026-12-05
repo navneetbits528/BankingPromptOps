@@ -88,3 +88,12 @@ Use measured evidence, not assumptions. Candidate regression gates: first-pass s
 
 ## 9. Academic integrity
 AI assistance was used to generate project boilerplate and a starter implementation. The student must review and adapt the business policy, verify all golden-set expected labels, run the models, inspect failures, and write the final analysis/reflection independently.
+
+## 10. Current evaluation evidence and report
+The current report source is [docs/report_draft.md](docs/report_draft.md); the evidence register is [docs/ASSUMPTIONS_AND_EVIDENCE.md](docs/ASSUMPTIONS_AND_EVIDENCE.md), and the submission checklist is [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md). These documents explicitly distinguish saved current-run artifacts from historical user-reported measurements and unavailable model/workflow combinations.
+
+Current committed Groq artifacts cover KYC Extractor 1.0.0 and Review Summarizer 1.0.0. Historical Groq Risk Classifier and Compliance Validator metrics are disclosed separately and predate later fixture/schema corrections. Local Qwen3 and DeepSeek-R1 artifacts cover Risk Classifier only. Do not claim a complete four-workflow × three-model matrix.
+
+KYC GS-07 is a Groq HTTP 429 TPM rate-limit failure, not an extraction/model failure. KYC exact-match is 100% on 19 successful responses only; the failed request is excluded from that task-metric denominator. Review Summarizer first-pass schema validity was 70%, increasing to 100% after six successful repairs.
+
+The Markdown report is the editable source of truth. Before submission, export it to PDF, confirm it is no more than eight pages, review all golden labels and business rules, and personalise the reflection. The repository's existing PDF may be an earlier draft and should not be submitted without regenerating and checking it.
